@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>정부와 나 모의고사</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 조용한 시험장, 채점은 친절하게
+   IDEA: A4 시험지 — 문제 번호, 답안 공란, 빨간 채점 펜
+   PICTURE: 시험지 카드 한 장이 화면 중심, 위에 진행 막대
+   COLOUR/TYPE: 흰 바탕·크림슨 채점펜·틸 정답·골드 보조 / Noto Serif KR 문제, Noto Sans KR 본문
+   LAYOUT: 상단 모드 탭, 가운데 860px 시험지 한 장씩, 모바일 한 줄 스택 */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#16141a);--card:light-dark(#faf9f6,#1f1c22);--ink:light-dark(#1a1816,#ece8e2);--sub:light-dark(#4a453f,#b9b2a8);--line:light-dark(#e7e3dc,#36313a);
+--cr:light-dark(#8a1538,#e58aa3);--cr2:light-dark(#b34d6a,#c96a85);--crbg:light-dark(#fbf2f4,#2c1a21);--gold:light-dark(#9a7b2e,#d4b467);--teal:light-dark(#2f5d57,#7fb8af);--tealbg:light-dark(#eef5f3,#17282a);--paper:light-dark(#ffffff,#1b191e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--card);color:var(--ink);font:16px/1.65 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--bg);border-bottom:1px solid var(--line);padding:18px max(5vw,16px) 0}
+.top{max-width:860px;margin:0 auto}
+h1{font:700 clamp(24px,3.6vw,34px)/1.2 "Noto Serif KR",serif;margin:0 0 4px;color:var(--cr)}
+.sub{color:var(--sub);font-size:14px;margin:0 0 14px}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;border:0;background:none;padding:12px 14px;min-height:44px;font:700 15px "Noto Sans KR",sans-serif;color:var(--sub);border-bottom:3px solid transparent;cursor:pointer}
+.tabs button.on{color:var(--cr);border-bottom-color:var(--cr)}
+main{max-width:860px;margin:0 auto;padding:24px max(4vw,14px) 80px}
+.paper{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:clamp(18px,3vw,32px);box-shadow:0 1px 0 var(--line),0 10px 30px -18px rgba(0,0,0,.25)}
+.bar{height:6px;background:var(--line);border-radius:3px;margin:0 0 18px;overflow:hidden}.bar i{display:block;height:100%;background:var(--cr);transition:width .3s}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--sub);margin-bottom:10px}
+.tag{font-size:12.5px;font-weight:700;padding:2px 10px;border-radius:20px;color:#fff;background:var(--teal)}
+.tag.sub{background:var(--cr)}.tag.blank{background:var(--gold)}.tag.ox{background:var(--cr2)}
+.q{font:700 19px/1.55 "Noto Serif KR",serif;margin:4px 0 16px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;min-height:48px;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",sans-serif;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--cr2)}
+.opt b{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--sub);display:grid;place-items:center;font-size:14px}
+.opt.ok{border-color:var(--teal);background:var(--tealbg)}.opt.ok b{background:var(--teal);border-color:var(--teal);color:#fff}
+.opt.no{border-color:var(--cr);background:var(--crbg)}.opt.no b{background:var(--cr);border-color:var(--cr);color:#fff}
+.oxrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.oxrow .opt{justify-content:center;font:700 30px "Noto Serif KR",serif;min-height:84px;align-items:center}
+input[type=text],textarea{width:100%;font:16px/1.7 "Noto Sans KR",sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px}
+textarea{min-height:240px;resize:vertical}
+input:focus,textarea:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--cr) 45%,transparent);outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.btn{min-height:44px;padding:0 18px;border-radius:22px;border:1.5px solid var(--cr);background:var(--cr);color:#fff;font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--cr)}.btn:disabled{opacity:.45;cursor:default}
+.exp{margin-top:16px;padding:14px 18px;border-radius:10px;border-left:4px solid var(--teal);background:var(--tealbg)}
+.exp.bad{border-left-color:var(--cr);background:var(--crbg)}
+.exp .h{font-weight:700;margin-bottom:4px}
+.model{margin-top:12px;padding:14px 18px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:15px}
+.model .h{font-weight:700;color:var(--gold);margin-bottom:4px}
+.fb{margin-top:16px;border:2px solid var(--cr);border-radius:12px;padding:16px 18px;background:var(--crbg)}
+.grade{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.grade .g{font:700 40px/1 "Noto Serif KR",serif;color:var(--cr)}
+.grade .s{font-weight:700;color:var(--sub)}
+.fb h4{margin:12px 0 4px;font-size:15px;color:var(--teal)}
+.fb ul{margin:4px 0;padding-left:20px}
+.kw{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.kw span{font-size:13px;padding:2px 10px;border-radius:20px;border:1px solid var(--line);background:var(--bg)}
+.kw span.hit{border-color:var(--teal);color:var(--teal);font-weight:700}
+.kw span.miss{border-color:var(--cr);color:var(--cr)}
+.home{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:8px}
+.mode{text-align:left;padding:18px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);cursor:pointer;font:15px/1.55 "Noto Sans KR",sans-serif;min-height:120px}
+.mode:hover{border-color:var(--cr)}
+.mode strong{display:block;font:700 19px "Noto Serif KR",serif;color:var(--cr);margin-bottom:4px}
+.note{font-size:14px;color:var(--sub);margin-top:14px}
+.score{text-align:center;padding:10px 0 4px}
+.score .big{font:700 clamp(48px,9vw,72px)/1 "Noto Serif KR",serif;color:var(--cr)}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:14px}
+th{background:#2a2420;color:#fff;text-align:left;padding:8px 10px}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr:nth-child(even) td{background:var(--card)}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:r .8s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes r{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}.bar i{transition:none}}
+@media(max-width:600px){.q{font-size:17px}table{font-size:13px}}
+</style>
+</head>
+<body>
+<header><div class="top">
+<h1>정부와 나 기말 모의고사</h1>
+<p class="sub">12/10(목) 기말 대비 · 교수님이 리뷰 수업에서 짚은 범위만 · 객관식은 즉시 채점, 서술형은 Claude가 상·중·하 피드백</p>
+<nav class="tabs" id="tabs" aria-label="모드">
+<button data-m="home" class="on">처음</button>
+<button data-m="real">실전 15문항</button>
+<button data-m="all">전체 랜덤</button>
+<button data-m="mc">객관식</button>
+<button data-m="ox">OX</button>
+<button data-m="blank">빈칸</button>
+<button data-m="essay">서술형</button>
+<button data-m="wrong">오답노트</button>
+</nav>
+</div></header>
+<main id="app"></main>
+
+<script>
+{
+/* ===== 문제 은행 ===== */
+const MC=[
+{id:'m1',t:'정치행정 관계',q:'정치행정이원론과 일원론에 대한 설명으로 가장 틀린 것은?',o:['이원론은 정책결정은 정치가, 집행은 행정이 담당한다고 본다.','이원론에서는 관료에게 법대로 집행했는지에 대한 법적 책임(accountability)을 묻는다.','일원론은 사회가 복잡해져 행정이 정책결정까지 하게 된 현실을 반영한다.','일원론에서는 관료의 재량을 인정하고 성과에 대한 광범위한 책임(responsibility)을 묻는다.','이원론은 관료의 재량을 넓게 인정해 집행에서의 창조성을 강조한다.'],a:4,e:'이원론은 관료 재량을 인정하지 않아요. 결정은 정치가, 행정은 결정된 대로 집행만 하니까 “법대로 했나”만 물어요. 재량과 창조성, 광범위한 성과 책임은 일원론 쪽이에요.'},
+{id:'m2',t:'행정과 경영',q:'공사행정일원론과 이원론에 대한 설명으로 가장 틀린 것은?',o:['일원론은 행정과 경영이 본질적으로 유사하다고 본다.','일원론을 받아들이면 NPM을 적극 수용하게 된다.','이원론은 민간 경영기법을 도입할 때 공공부문의 특성을 고려해야 한다고 본다.','이원론은 민영화의 장단점을 구분해 신중하게 도입해야 한다고 본다.','이원론은 NPM을 적극 지지하는 이론적 근거가 된다.'],a:4,e:'행정과 경영이 “다르다”는 이원론은 NPM(민간기법 도입)에 주의하라는 입장이에요. NPM을 적극 지지하는 건 “같다”는 일원론이에요.'},
+{id:'m3',t:'행정학 발달사',q:'미국 행정학 발달 흐름으로 옳은 것은?',o:['실적제 → 엽관주의 → 정치행정일원론','엽관주의 → 실적제(이원론) → 대공황·사회문제로 일원론','정치행정일원론 → 엽관주의 → 실적제','엽관주의 → 일원론 → 실적제(이원론)','대공황 → 엽관주의 → 실적제'],a:1,e:'엽관주의(정치적 충성도로 임용, 전문성 불필요) → 문제 발생 → 실적제 도입(정치와 행정이 갈라짐 = 이원론) → 대공황·1960년대 사회문제로 정부 역할 확대 → 일원론.'},
+{id:'m4',t:'접근방법',q:'정책네트워크를 분석하는 관점에 대한 설명으로 가장 틀린 것은?',o:['네트워크 참여자가 누구인지 분석하는 것은 행태주의적 관점이다.','참여자들이 어떤 전략을 쓰는지 분석하는 것은 행태주의적 관점이다.','네트워크 구조가 정책산출을 바꾼다고 보는 것은 제도주의적 관점이다.','네트워크 구조에 따라 정책산출이 달라진다고 보는 것은 행태주의적 관점이다.','합리모형·점증모형처럼 의사결정 단위를 하나하나 분석하는 것은 행태주의에 가깝다.'],a:3,e:'“구조가 결과를 바꾼다(구조가 중요하다)”는 제도주의예요. 사람 하나하나, 그들의 전략을 보는 게 행태주의예요.'},
+{id:'m5',t:'공익',q:'공익의 실체설과 과정설에 대한 설명으로 가장 틀린 것은?',o:['실체설은 공익이 경험 이전에 선험적으로 존재한다고 본다.','실체설에서는 공익을 근거로 사익을 규제할 수 있다.','과정설은 공익을 집단 간 타협·조정의 산물로 본다.','과정설은 다원주의, 이익집단론과 연결된다.','과정설에서는 공익이 선험적으로 존재하므로 타협·조정의 대상이 아니다.'],a:4,e:'“선험적 존재, 타협·조정의 대상이 아님”은 실체설이에요. 과정설은 공익 = 사익의 총합, 타협·조정의 산물이에요.'},
+{id:'m6',t:'관료제',q:'Weber 관료제의 특징이 아닌 것은?',o:['분업에 의한 전문화','법적·합리적 권위에 기반한 계층제','문서화된 법규','비정의적(impersonal) 행동','정치적 충성도에 따른 임용'],a:4,e:'정치적 충성도로 임용하는 건 엽관주의예요. 관료제는 실적주의(능력·자격으로 임용)예요.'},
+{id:'m7',t:'관료제',q:'관료제의 형식주의(red tape)가 나타나는 원인으로 가장 적절한 것은?',o:['관료에게 지나치게 많은 성과급을 주기 때문이다.','공공조직의 목표가 모호해 성과 측정이 어려워 투입·활동만 통제하기 때문이다.','공공조직이 시장에서 치열하게 경쟁하기 때문이다.','관료제에 계층이 없기 때문이다.','국민의 요구가 너무 적기 때문이다.'],a:1,e:'목표가 모호 → 목표 달성도(성과)를 측정하기 어려움 → 예산을 얼마나 썼나, 보도블록 몇 번 깔았나 같은 투입·활동만 통제 → 목표보다 절차를 따지는 형식주의. NPM 성과관리는 이걸 고치려고 목표를 세우고 달성도만 측정해요.'},
+{id:'m8',t:'부패',q:'행정부패에 대한 설명으로 가장 틀린 것은?',o:['부패는 독점과 양(+)의 상관관계를 가진다.','부패는 재량과 양(+)의 상관관계를 가진다.','부패는 책임성과 음(−)의 상관관계를 가진다.','부패는 개인이나 문화보다 제도 차원에서 해결해야 한다.','부패는 재량과 음(−)의 상관관계를 가지므로 재량을 늘리면 부패가 줄어든다.'],a:4,e:'재량이 많을수록 부패도 늘어나요(양의 상관). 그래서 독점·재량은 줄이고 책임성은 높이는 제도를 만들자는 게 핵심이에요.'},
+{id:'m9',t:'관료제 3관점',q:'정부관료제를 보는 세 관점에 대한 설명으로 가장 틀린 것은?',o:['관리적 관점은 관료제 구조에 재량이 없어 환경에 유연히 대응하도록 재량을 주자고 본다.','행태적 관점은 관료 개인에게 재량이 너무 많아 이를 어떻게 통제할지에 관심을 둔다.','정치적 관점은 대의민주주의에서 행정이 정책결정을 하게 된 문제를 다룬다.','정치적 관점에서 의회의 직접 통제는 외적 통제에 해당한다.','행태적 관점은 관료에게 재량이 전혀 없다고 보고 재량 부여를 주장한다.'],a:4,e:'“재량이 없으니 재량을 주자”는 관리적 관점이에요. 행태적 관점은 오히려 “개인을 보니 재량이 너무 많다 → 통제하자”예요.'},
+{id:'m10',t:'정부실패',q:'정부실패 관련 개념 설명으로 가장 틀린 것은?',o:['니스카넨은 관료가 자기 권한을 키우려 예산을 극대화한다고 보았다.','과잉수요는 편익을 받는 사람과 비용을 내는 사람이 달라 발생한다.','포획이론은 규제기관이 피규제 집단의 이익을 대변하게 되는 현상을 말한다.','지대추구는 정부 규제로 생기는 독점이익을 얻으려 자원을 낭비하는 행위다.','X-비효율성은 정부가 치열한 경쟁에 노출되어 발생하는 비효율이다.'],a:4,e:'X-비효율성은 반대로 정부가 독점이라 경쟁 압력이 없어서 생기는 비효율이에요.'},
+{id:'m11',t:'NPM',q:'신공공관리론(NPM)에 대한 설명으로 가장 틀린 것은?',o:['관료제 혁신을 위해 민간 경영기법을 도입한다.','경쟁·성과·고객 중심이라는 특징을 가진다.','영국의 시장주의는 경쟁 도입을 핵심으로 한다.','공·사 부문의 차이를 간과한다는 비판을 받는다.','민주성과 책임성 강화를 핵심 목표로 하여 효율성 논의를 배제한다.'],a:4,e:'NPM은 효율성을 강조해요. 오히려 그 때문에 민주성·책임성이 결여된다는 게 NPM의 한계예요.'},
+{id:'m12',t:'Post-NPM',q:'탈신공공관리(Post-NPM)의 핵심 키워드로 옳은 것은?',o:['분권화와 규제완화','민영화와 감세','재집권화와 재규제','경쟁과 고객만족','성과급과 책임운영기관'],a:2,e:'너무 시장에 맡기고 민영화했더니 문제가 생김 → 정부 역할 다시 강조 → 재집권 + 재규제. 교수님이 “머릿속에 박아두라”고 한 키워드예요.'},
+{id:'m13',t:'거버넌스',q:'NPM과 뉴거버넌스 비교로 가장 틀린 것은?',o:['NPM은 시장, 거버넌스는 네트워크를 관리기구로 본다.','NPM은 경쟁, 거버넌스는 협력을 작동원리로 본다.','거버넌스는 정부·시장·시민사회의 협업과 공동생산을 강조한다.','NPM은 조직 내, 거버넌스는 조직 간 관계에 초점을 둔다.','NPM은 과정과 신뢰를, 거버넌스는 결과와 경쟁을 중시한다.'],a:4,e:'반대예요. NPM = 결과·경쟁, 거버넌스 = 과정·신뢰.'},
+{id:'m14',t:'정책유형',q:'정책유형론에 대한 설명으로 가장 틀린 것은?',o:['Lowi는 정책유형에 따라 정치과정이 달라진다고 보았다.','정책유형은 정책과정을 설명하는 독립변수로 볼 수 있다.','분배정책은 혜택을 나눠주는 정책이라 갈등이 적다.','규제정책은 비용 부담 집단의 반발로 갈등이 심하다.','정책유형 연구의 핵심은 분류 기준을 정교하게 세우는 데 있다.'],a:4,e:'교수님: “분류 기준은 중요하지 않다.” 핵심은 유형에 따라 의제설정부터 집행까지 정책과정이 어떻게 달라지냐예요.'},
+{id:'m15',t:'분배정책',q:'분배정책의 정책과정에 대한 설명으로 가장 틀린 것은?',o:['세부 단위로 쪼개 나눠줄 수 있어 돼지구유식 갈라먹기라 불린다.','관료·상임위·이익집단의 철의 삼각에서 결정되는 경우가 많다.','집행 단계에서 반대가 거의 없어 SOP 확립이 쉽다.','정경유착의 위험이 있다.','승자와 패자가 정면 대결해 의제설정이 매우 어렵다.'],a:4,e:'정면 대결로 의제설정이 어려운 건 규제·재분배정책이에요. 분배정책은 전 과정이 비교적 쉬워요.'},
+{id:'m16',t:'규제정책',q:'규제정책에 대한 설명으로 가장 틀린 것은?',o:['재산권이나 자유를 구속해 공익을 보호하는 정책이다.','제로섬 구조라 갈등이 심하다.','강제력이 있어 대개 법률(국회 의결)이 필요하다.','피규제자의 저항으로 집행이 어렵다.','반대가 거의 없어 조용히 의제로 채택된다.'],a:4,e:'조용히 채택되는 건 분배정책이에요. 규제정책은 비용 부담 집단 반대·이념 논쟁으로 의제설정이 어려워요.'},
+{id:'m17',t:'정책네트워크',q:'정책공동체와 이슈네트워크 비교로 가장 틀린 것은?',o:['정책공동체는 참여자가 제한적이고 안정적이다.','정책공동체는 기본 가치를 공유해 협력적이다.','이슈네트워크는 매우 개방적이고 권력이 불평등하다.','정책공동체는 정책결과를 예측하기 쉽다.','이슈네트워크는 참여자가 제한적이어서 정책결과를 예측하기 쉽다.'],a:4,e:'이슈네트워크는 참여 제한이 없고 갈등적이라 결과 예측이 어렵고 정책이 지연돼요.'},
+{id:'m18',t:'정책네트워크',q:'정책네트워크 모형의 핵심 논리로 옳은 것은?',o:['정책산출 → 환경 변화 → 네트워크 변화','환경 변화 → 네트워크 변화 → 정책과정·산출 변화','네트워크 변화 → 환경 변화 → 정책유형 변화','정책유형 → 환경 → 네트워크','네트워크는 환경과 무관하게 고정되어 있다'],a:1,e:'환경이 변하면 네트워크가 바뀌고, 네트워크에 따라 정책과정과 산출이 달라져요. 네트워크가 독립변수예요(정책유형과 같은 구조).'},
+{id:'m19',t:'의제설정',q:'정책의제설정 이론에 대한 설명으로 가장 틀린 것은?',o:['Cobb & Elder는 사회문제 → 사회적 쟁점 → 공중의제 → 정부의제 단계를 제시했다.','다원주의는 어떤 사회문제든 정치체제로 들어올 수 있다고 본다.','무의사결정론은 엘리트가 불리한 문제의 의제화를 막는다고 본다.','무의사결정론은 권력의 두 얼굴을 강조한다.','Cobb & Elder의 단계모형은 엘리트론에 기반한다.'],a:4,e:'단계만 넘으면 정부의제가 된다는 Cobb & Elder 모형은 다원주의 기반이에요.'},
+{id:'m20',t:'정책흐름모형',q:'Kingdon의 정책흐름모형에서 말하는 세 흐름으로 옳은 것은?',o:['문제·정책·정치의 흐름','투입·전환·산출의 흐름','목표·수단·대상의 흐름','결정·집행·평가의 흐름','문제·해결책·참여자·기회의 흐름'],a:0,e:'문제·정책(대안)·정치의 세 흐름이 만나면 정책의 창이 열려요. ⑤는 쓰레기통모형의 4요소예요.'},
+{id:'m21',t:'정책분석',q:'정책분석에서 가장 먼저 해야 하는 일로 옳은 것은?',o:['정책수단의 비용편익 분석','정책대안의 결과 예측','정책문제의 분석(정의)','최선 대안의 선택','집행기관 선정'],a:2,e:'교수님: “정책분석의 첫 번째는 수단 분석이 아니라 정책문제 분석.” 문제 정의가 목표·대안·평가를 다 결정하니까요.'},
+{id:'m22',t:'점증모형',q:'분할적 점증주의에 대한 설명으로 옳은 것은?',o:['하나의 기관이 모든 대안을 통합·조정해 분석한다.','여러 기관이 통합·조정 없이 반독립적으로 분석·결정해, 한 기관이 놓친 가치를 다른 기관이 고려한다.','엘리트가 정책을 독점적으로 결정한다.','정책결정을 완전히 무작위로 한다.','권위주의 체제를 전제로 한 전략이다.'],a:1,e:'분석과 평가가 사회적으로 분산돼요. 다원주의 체제가 전제라서 “정치적 다원론을 전제로 한 처방적 전략”이라 불려요.'},
+{id:'m23',t:'회사모형',q:'회사모형(Cyert & March)에 대한 설명으로 가장 틀린 것은?',o:['조직을 서로 다른 목표를 가진 하위조직의 연합으로 본다.','하위조직들은 느슨하게 연결되어 협상으로 결정한다.','표준운영절차(SOP)가 의사결정을 지배한다.','불확실성을 회피하려 한다.','하위조직 간 갈등은 협상으로 완전히 해결된다.'],a:4,e:'완전한 해결이 아니라 “준해결(불완전한 해결)”에 그쳐요.'},
+{id:'m24',t:'정책집행',q:'하향적 접근과 상향적 접근에 대한 설명으로 가장 틀린 것은?',o:['하향적 접근은 정책결정자가 집행에 가장 큰 영향을 준다고 본다.','하향적 접근은 대상집단의 순응 정도로 집행 성공을 판단한다.','상향적 접근은 일선집행관료와 대상집단의 행태를 중시한다.','상향적 접근은 정책결정과 집행의 엄밀한 구분에 의문을 제기한다.','상향적 접근은 정책결정자에게 처방적 지식을 주는 것이 주목적이다.'],a:4,e:'결정자에게 처방을 주는 건 하향적 접근이에요(“팀장이 부하를 어떻게 통제할지의 스크립트”).'}
+];
+const OX=[
+{id:'o1',q:'공사행정일원론은 NPM 도입에 신중해야 한다는 입장이다.',a:false,e:'신중론은 이원론. 일원론은 NPM 긍정.'},
+{id:'o2',q:'정치행정이원론은 관료에게 성과에 대한 광범위한 책임을 묻는다.',a:false,e:'이원론은 법적 책임만. 광범위한 성과 책임은 일원론.'},
+{id:'o3',q:'실체설에서는 공익을 근거로 사익을 규제할 수 있다.',a:true,e:'공익이 선험적 실체라서 사익보다 앞서요.'},
+{id:'o4',q:'과정설은 공익을 집단 간 타협·조정의 산물로 보며 다원주의와 연결된다.',a:true,e:'과정설 = 사익의 총합, 타협의 산물.'},
+{id:'o5',q:'부패는 재량과 음(−)의 상관관계를 가진다.',a:false,e:'독점·재량은 양(+), 책임성은 음(−).'},
+{id:'o6',q:'형식주의는 목표가 모호해 투입·활동 위주로 통제하기 때문에 나타난다.',a:true,e:'성과 측정이 어려우니 절차만 따지게 돼요.'},
+{id:'o7',q:'Post-NPM의 핵심 키워드는 분권화와 규제완화다.',a:false,e:'재집권화와 재규제.'},
+{id:'o8',q:'NPM은 과정을, 뉴거버넌스는 결과를 중시한다.',a:false,e:'반대. NPM=결과, 거버넌스=과정·신뢰.'},
+{id:'o9',q:'정책유형 연구에서 가장 중요한 것은 분류 기준이다.',a:false,e:'유형별 정책과정의 차이가 핵심.'},
+{id:'o10',q:'분배정책은 갈등이 적어 의제설정부터 집행까지 전 과정이 비교적 쉽다.',a:true,e:'나눠주는 정책이라 반대가 적어요.'},
+{id:'o11',q:'정책공동체는 참여자가 제한적이지만 정책결과 예측은 어렵다.',a:false,e:'정책공동체는 예측이 쉬워요.'},
+{id:'o12',q:'Cobb & Elder의 단계모형은 엘리트론에 기반한다.',a:false,e:'다원주의 기반.'},
+{id:'o13',q:'정책분석의 첫 단계는 정책수단 분석이다.',a:false,e:'정책문제 분석이 첫 단계.'},
+{id:'o14',q:'분할적 점증주의는 여러 기관이 통합·조정 없이 분산적으로 분석·결정하는 것이다.',a:true,e:'다원주의 체제가 전제.'},
+{id:'o15',q:'회사모형에서 하위조직 간 갈등은 협상으로 완전히 해결된다.',a:false,e:'준해결에 그쳐요.'},
+{id:'o16',q:'상향적 접근은 정책결정자에게 처방적 지식을 주는 것이 목적이다.',a:false,e:'그건 하향적 접근.'},
+{id:'o17',q:'네트워크 참여자의 전략을 분석하는 것은 제도주의적 관점이다.',a:false,e:'행태주의. 구조가 산출을 바꾼다고 보면 제도주의.'},
+{id:'o18',q:'X-비효율성은 정부가 독점적으로 공급해 경쟁 압력이 없어서 생긴다.',a:true,e:'독점 → 경쟁 압력 부재 → 관리·동기 부족.'},
+{id:'o19',q:'행정기관은 집행의 주요 행위자지만 현대에는 정책결정까지 역할이 확대되었다.',a:true,e:'행정국가화, 의회 입법기능 약화 → 일원론.'},
+{id:'o20',q:'정치적 관점에서 주인-대리인 문제 때문에 외적 통제만으로는 한계가 있어 내적 통제가 필요하다.',a:true,e:'대리인이 정보를 더 가지면 직접 통제가 어려워요.'}
+];
+const BL=[
+{id:'b1',q:'Post-NPM의 핵심 키워드는 재집권화와 (   )이다.',a:['재규제'],e:'재집권 + 재규제.'},
+{id:'b2',q:'관료가 자기 권한을 키우려 예산을 과도하게 늘린다는 니스카넨의 이론은 관료 (   )이다.',a:['예산극대화','예산극대화론','예산극대화이론'],e:'Niskanen의 예산극대화 모형.'},
+{id:'b3',q:'규제기관이 오히려 피규제 집단의 이익을 대변하게 되는 현상을 (   )이라 한다.',a:['포획','포획이론','규제포획'],e:'Stigler의 포획이론.'},
+{id:'b4',q:'정책문제를 잘못 정의해 엉뚱한 문제를 푸는 오류를 (   )라 한다.',a:['제3종오류','3종오류','제삼종오류'],e:'제3종 오류.'},
+{id:'b5',q:'무의사결정론에서 지배적 규범·절차를 내세워 문제 제기를 막는 것을 (   )이라 한다.',a:['편견의동원'],e:'편견의 동원(mobilization of bias).'},
+{id:'b6',q:'Kingdon 모형에서 세 흐름이 결합해 의제화의 기회가 생기는 것을 (   )이라 한다.',a:['정책의창','정책창'],e:'정책의 창(policy window).'},
+{id:'b7',q:'목표 달성보다 복잡한 규정·절차를 강조해 비효율을 초래하는 관료제 병리는 (   )이다.',a:['형식주의','레드테이프','redtape'],e:'형식주의(red tape).'},
+{id:'b8',q:'공익을 사익의 총합이자 타협·조정의 산물로 보는 입장은 (   )이다.',a:['과정설','소극설'],e:'과정설(소극설).'},
+{id:'b9',q:'회사모형에서 하위조직 결정의 모순을 흡수하는 데 쓰는 조직의 남는 자원을 (   )이라 한다.',a:['여유자원','slack','조직여유','조직의여유자원'],e:'조직의 여유자원(slack).'},
+{id:'b10',q:'정부 규제로 생기는 독점이익을 얻으려 로비 등에 자원을 낭비하는 행위를 (   )라 한다.',a:['지대추구'],e:'지대추구(rent seeking).'}
+];
+const ES=[
+{id:'e1',t:'공익',q:'공익의 실체설과 과정설을 비교하여 서술하시오.',k:['선험적','사익 규제','합리모형','사익의 총합','타협','조정','다원주의','점증모형','비민주','규범성'],m:'공익은 행정의 본질적 가치 중 핵심으로 실체설과 과정설로 나뉜다. 실체설(적극설)은 공익이 사익의 합을 넘어 경험 이전에 선험적으로 존재하는 도덕적 실체라고 본다. 따라서 공익은 갈등·협상·타협·조정의 대상이 아니며 공익을 근거로 사익을 규제할 수 있고, 정부가 공익 실현의 중심 역할을 하며 합리모형과 연결된다. 그러나 추상적이고 비민주적·독선적일 수 있다는 비판을 받는다. 과정설(소극설)은 공익이 별도로 존재하지 않고 사익의 총합이자 집단 간 타협·조정의 산물이라고 본다. 행정은 조정자 역할을 하고 적법절차가 중요하며, 잠재집단·중복회원·견제와 균형을 강조하는 다원주의, 점증모형과 연결된다. 그러나 힘의 균형이 없으면 강자의 이익이 공익이 될 수 있고 규범성·도덕성을 무시한다는 비판을 받는다.'},
+{id:'e2',t:'관료제',q:'Weber 관료제의 특징과 문제점을 서술하시오.',k:['분업','계층제','문서화된 법규','비정의','실적주의','효율','법규만능주의','과잉동조','무사안일','형식주의','할거주의','목표 모호'],m:'관료제는 법규와 규정을 미리 만들어 두고 상위자가 결정하면 하위자가 전문성을 가지고 직무를 수행하며 이를 평가하면 조직이 효율적으로 운영된다는 Weber의 이상형이다. 특징은 ① 분업에 의한 전문화 ② 법적·합리적 권위에 기반한 계층제 ③ 문서화된 법규 ④ 비정의적 행동 ⑤ 실적주의이며 이를 통해 효율성을 추구한다. 문제점으로는 ① 상황에 유연하게 대응하지 못하는 법규만능주의 ② 상관 명령에만 따르는 과잉동조 ③ 위험과 책임을 회피하는 무사안일주의 ④ 목표 달성보다 규정·절차를 강조하는 형식주의 ⑤ 부처이기주의인 할거주의가 있다. 특히 형식주의는 공공조직의 목표가 모호해 성과 측정이 어렵기 때문에 투입과 활동만 통제하게 되어 나타난다.'},
+{id:'e3',t:'Waldo',q:'“민주주의는 바람직한 규범이라 소중한 반면, 관료제는 현실적으로 요구되는 존재이자 도구일 수밖에 없다. 양자 간의 조화가 현대 정부의 과제다.” Waldo의 이 문장이 의미하는 바를 서술하시오.',k:['규범','도구','행정국가','정책결정','민주적 통제','책임성','재량','부패','외적 통제','내적 통제','균형','효율성'],m:'민주주의는 국민이 선출한 대표가 결정하고 행정은 그 결정을 집행해야 한다는 바람직한 규범이다. 반면 관료제는 계층제·법규·전문성으로 복잡한 사회문제를 효율적으로 처리하는 현실적으로 불가피한 도구다. 현대 사회가 복잡해지면서 의회가 모든 문제를 결정할 수 없게 되어 행정이 정책결정까지 맡게 되었고(행정국가화, 정치행정일원론), 선출되지 않은 관료가 결정권을 가지면서 민주적 통제와 책임성 문제가 생긴다. 재량을 주면 문제해결 능력은 커지지만 부패·자의성 위험이 커지고, 통제를 강화하면 책임성은 확보되지만 경직성·형식주의가 커진다. 따라서 관료제의 효율성·전문성을 살리면서 의회 등의 외적 통제와 주인-대리인 한계를 보완하는 내적 통제로 민주성·책임성을 확보하는, 재량과 통제의 균형이 현대 정부의 과제다.'},
+{id:'e4',t:'정책유형',q:'분배정책과 규제정책의 정책과정(의제설정·결정·집행) 특징을 비교하여 서술하시오.',k:['나눠','갈등','쉽','철의 삼각','하위정부','갈라먹기','제로섬','강제','국회','저항','SOP','정치적 연합'],m:'Lowi에 따르면 정책유형에 따라 정책과정이 달라진다. 분배정책은 특정 집단에 혜택을 나눠주는 정책으로, 비용은 불특정 다수가 부담하고 세부 단위로 쪼갤 수 있어 승자와 패자가 정면 대결하지 않는다(돼지구유식 갈라먹기). 그래서 의제설정은 조용하고 쉽게 이루어지고, 결정은 관료·상임위·이익집단의 철의 삼각에서 나눠먹기식으로 이루어지며(정경유착 위험), 집행도 반대가 거의 없어 SOP 확립이 쉽다. 즉 정책 전 과정이 쉽다. 반면 규제정책은 재산권·자유를 구속해 공익을 보호하는 정책으로 한쪽의 손해가 다른 쪽의 이익인 제로섬 구조라 갈등이 심하다. 의제설정은 비용 부담 집단의 반대와 이념 논쟁으로 어렵고, 결정은 강제력 때문에 국회 의결이 필요하며 찬반 집단의 정치적 연합에 의해 다원적으로 이루어지고, 집행에서는 피규제자의 저항으로 SOP 확립이 어렵다. 즉 정책 산출이 어렵다.'},
+{id:'e5',t:'정책네트워크',q:'정책네트워크의 분석기준(행위자·관계구조·상호작용)에 따라 정책공동체와 이슈네트워크를 비교하고, 각각의 정책산출을 서술하시오.',k:['환경','독립변수','행위자','제한','개방','관계구조','상호작용','협력','갈등','포지티브섬','예측','지연'],m:'정책네트워크 모형은 환경 변화가 네트워크를 바꾸고, 네트워크에 따라 정책과정과 산출이 달라진다고 본다(네트워크 = 독립변수). 행위자 측면에서 정책공동체는 관료·정치인·이익집단·전문가로 제한적이고 안정적이며 특정 집단을 배제하는 반면, 이슈네트워크는 참여 제한이 없어 다양하고 유동적이다. 관계구조 측면에서 정책공동체는 폐쇄적이고 권력이 비교적 균등한 반면, 이슈네트워크는 매우 개방적이고 권력·자원 접근이 불평등하다. 상호작용 측면에서 정책공동체는 기본 가치를 공유해 빈번하고 협력적인 포지티브섬 관계이고, 이슈네트워크는 합의가 없어 갈등적인 네거티브섬 관계다. 그 결과 정책공동체에서는 합의가 빨라 의도에 가까운 정책이 산출되고 예측이 쉬우며 정책변동 폭이 좁다. 반면 이슈네트워크에서는 합의가 어려워 정책이 지연되고 변동이 많아 예측이 어렵다.'},
+{id:'e6',t:'무의사결정론',q:'무의사결정론을 다원주의와 비교하여 서술하시오.',k:['다원주의','엘리트','권력의 두 얼굴','도전','억압','편견의 동원','폭력','매수','규범','절차','Bachrach'],m:'다원주의는 권력이 분산되어 있어 어떤 사회문제든 정치체제로 들어올 수 있다고 본다(Dahl). 이에 대해 Bachrach와 Baratz는 신엘리트론으로서 무의사결정론을 제시했다. 권력에는 결정을 내리는 얼굴뿐 아니라 어떤 문제를 아예 논의되지 못하게 막는 얼굴도 있다(권력의 두 얼굴). 엘리트들은 의제설정 단계의 문 앞을 지키고 자신에게 유리한 문제만 체제 안으로 들여보내며, 자신들의 가치·이익에 대한 잠재적 도전은 억압·방해한다. 이를 무의사결정이라 한다. 수단으로는 ① 폭력 ② 혜택 박탈이나 매수 ③ 지배적 규범·절차를 내세워 문제를 부적절한 것으로 만드는 편견의 동원 ④ 규범·절차 자체의 수정이 있다. 따라서 모든 사회문제가 의제화되는 것은 아니다.'},
+{id:'e7',t:'정책흐름모형',q:'Kingdon의 정책흐름모형을 서술하시오.',k:['문제의 흐름','정책의 흐름','정치의 흐름','독립','우연','정책의 창','정책선도자','정권교체','극적 사건','쓰레기통'],m:'Kingdon의 정책흐름모형은 의제설정이 단계적·합리적으로 진행되지 않고, 서로 독립적인 세 흐름이 우연히 결합해 이루어진다고 본다(쓰레기통모형을 의제설정에 적용). ① 문제의 흐름은 지표 변화, 극적 사건, 환류를 통해 문제가 주목받는 것 ② 정책의 흐름은 전문가·관료가 대안을 만들어 두는 것 ③ 정치의 흐름은 정권교체, 국민 분위기, 이익집단 활동이다. 세 흐름이 극적 사건이나 정권교체 같은 계기로 결합하면 정책의 창이 열리고, 정책선도자가 자신이 선호하는 대안을 결합시켜 정부의제가 된다. 정책의 창은 오래 열려 있지 않으며 문제가 충분히 다뤄졌다고 느끼거나 계기가 된 사건이 사라지면 닫힌다.'},
+{id:'e8',t:'정책문제 분석',q:'정책분석에서 정책문제 분석이 왜 중요한지 약술하시오.',k:['목표','대안','집행','평가','원인','제3종 오류','주관적','인공적'],m:'정책문제를 어떻게 정의하느냐에 따라 정책목표, 탐색할 대안, 집행, 평가 기준이 모두 결정되기 때문이다. 특히 문제의 원인을 어떻게 규정하느냐가 대안 탐색의 방향을 정하며, 문제를 잘못 정의하면 아무리 정교하게 분석해도 엉뚱한 문제를 푸는 제3종 오류가 발생한다. 또한 정책문제는 객관적 상태와 바람직한 상태의 차이를 사람들이 인지한 것이라 주관적·인공적이므로 신중한 분석이 필요하다.'},
+{id:'e9',t:'분할적 점증주의',q:'점증모형의 분할적 점증주의를 설명하고 평가하시오.',k:['Lindblom','현존정책','소폭','환류','통합','조정','반독립','분산','다원','보수','불확실성'],m:'점증모형(Lindblom, Wildavsky)은 정책결정자의 분석 능력·시간·정보가 제한된 상황에서 현존 정책에서 소폭의 변화만 고려하고 집행 후 환류되는 정보로 계속 수정·보완하는 것이 실제 결정 방식이며(실증적) 바람직하다(규범적)고 본다. 이 중 분할적 점증주의는 합리모형처럼 하나의 기관이 모든 문제를 통합·조정해 분석하지 않고, 대통령·의회·관료 등 여러 의사결정 기관이 통합·조정 없이 반독립적으로 분석·평가·결정하는 것이다(분석과 평가의 사회적 분산). 분석이 중복·모순될 수 있지만 한 기관이 놓친 가치나 결과를 다른 기관이 고려할 가능성이 커진다. 다원주의 체제에서 가능하므로 정치적 다원론을 전제로 한 처방적 전략이라 한다. 불확실성을 큰 실수 없이 극복하고 갈등을 줄이는 장점이 있지만, 지나치게 보수적이어서 첫 방향이 잘못되면 근본적으로 고칠 수 없고 강자의 입장을 대변할 수 있다는 한계가 있다.'},
+{id:'e10',t:'하향적 접근',q:'정책집행의 하향적 접근방법이 제시하는 효과적 집행의 5가지 조건을 서술하시오.',k:['인과','법적 구조화','순응','유능','헌신','지지','안정','정책결정자','처방','Sabatier'],m:'하향적 접근은 정책집행을 정책목표 달성을 위한 수단적 행위로 보고, 정책결정자가 집행에 가장 큰 영향력을 가진다고 가정한다. 집행관료와 대상집단의 순응 정도로 집행 성공을 판단하며, 정책결정자에게 바람직한 집행을 위한 처방적 지식을 제공하는 것이 목적이다. Sabatier와 Mazmanian은 효과적 집행의 조건으로 ① 정책 내용이 타당한 인과이론에 바탕을 둘 것 ② 집행관료와 대상집단의 순응을 확보하는 법적 구조화 능력 ③ 유능하고 헌신적인 집행관료 ④ 이해관계자·입법가·고위정책결정자의 지속적 지지 ⑤ 안정적인 집행환경을 제시했다.'},
+{id:'e11',t:'정부실패',q:'정부실패의 원인 중 과잉수요·과잉공급, X-비효율성, 관료 예산극대화를 각각 한 줄로 설명하시오.',k:['편익','비용','다르','요구','독점','경쟁','니스카넨','권한','예산'],m:'과잉수요·과잉공급: 편익을 받는 사람과 비용을 내는 사람이 달라 국민은 비용 부담 없이 계속 요구하고 정부는 비용 절감 유인 없이 공급을 늘려 정부가 팽창한다. X-비효율성: 정부는 독점적으로 공급해 경쟁 압력이 없으므로 관리·동기 부족으로 비효율이 생긴다. 예산극대화(니스카넨): 관료는 예산이 클수록 권한·지위가 커지므로 예산을 사회적 최적 수준보다 과도하게 늘린다.'}
+];
+const ALL=[...MC.map(x=>({...x,k:'mc'})),...OX.map(x=>({...x,k:'ox'})),...BL.map(x=>({...x,k:'blank'})),...ES.map(x=>({...x,k:'essay',kw:x.k}))];
+
+/* ===== 저장 ===== */
+const LS={get(k,d){try{const v=localStorage.getItem('gn_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('gn_'+k,JSON.stringify(v))}catch(e){}}};
+let wrong=new Set(LS.get('wrong',[]));
+const saveWrong=()=>LS.set('wrong',[...wrong]);
+
+/* ===== Claude 연결 ===== */
+let sample=null,sampleReady=false;
+let tries=0;const initS=()=>{if(window.claude&&claude.use){claude.use('sample').then(s=>{sample=s;sampleReady=true;if(cur&&cur.k==='essay'&&mode!=='home'&&idx<list.length)render()}).catch(()=>{sampleReady=true})}else if(tries++<40){setTimeout(initS,250)}else{sampleReady=true}};initS();
+
+/* ===== 상태 ===== */
+const app=document.getElementById('app');
+let mode='home',list=[],idx=0,cur=null,res={},essayFb={};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>s.replace(/[\s()·.\-]/g,'').toLowerCase();
+const kindName={mc:'객관식',ox:'OX',blank:'빈칸',essay:'서술형'};
+const tagCls={mc:'',ox:'ox',blank:'blank',essay:'sub'};
+
+function start(m){
+  mode=m;idx=0;res={};essayFb={};
+  if(m==='real'){
+    const mc=shuffle(MC).slice(0,6).map(x=>({...x,k:'mc'})),ox=shuffle(OX).slice(0,4).map(x=>({...x,k:'ox'})),bl=shuffle(BL).slice(0,2).map(x=>({...x,k:'blank'})),es=shuffle(ES.filter(e=>e.id!=='e11')).slice(0,2).map(x=>({...x,k:'essay',kw:x.k})),sa=[{...ES.find(e=>e.id==='e11'),k:'essay',kw:ES.find(e=>e.id==='e11').k}];
+    list=[...mc,...ox,...bl,...sa,...es];
+  }else if(m==='all')list=shuffle(ALL);
+  else if(m==='mc')list=shuffle(MC).map(x=>({...x,k:'mc'}));
+  else if(m==='ox')list=shuffle(OX).map(x=>({...x,k:'ox'}));
+  else if(m==='blank')list=shuffle(BL).map(x=>({...x,k:'blank'}));
+  else if(m==='essay')list=ES.map(x=>({...x,k:'essay',kw:x.k}));
+  else if(m==='wrong')list=ALL.filter(x=>wrong.has(x.id)&&x.k!=='essay');
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  render();
+}
+
+function home(){
+  const total=MC.length+OX.length+BL.length;
+  app.innerHTML=`<div class="paper">
+  <div class="meta"><span class="tag sub">시험 안내</span>12월 10일(목) · 약 15문항 · 기말 50점 · A+ = 35점 이상</div>
+  <p class="q">어떻게 풀어볼까요?</p>
+  <div class="home">
+   <button class="mode" data-go="real"><strong>실전 15문항</strong>객관식 6 · OX 4 · 빈칸 2 · 한 줄 쓰기 1 · 서술형 2. 실제 시험처럼 섞어서 나와요.</button>
+   <button class="mode" data-go="all"><strong>전체 랜덤 ${ALL.length}문항</strong>객관식·OX·빈칸·서술형 전부를 무작위 순서로. 한 번에 다 훑어보기.</button>
+   <button class="mode" data-go="mc"><strong>객관식 ${MC.length}문항</strong>“다음 중 가장 틀린 것” 오지선다. 고르면 바로 해설.</button>
+   <button class="mode" data-go="ox"><strong>OX ${OX.length}문항</strong>헷갈리게 비튼 문장 위주.</button>
+   <button class="mode" data-go="blank"><strong>빈칸 ${BL.length}문항</strong>괄호에 들어갈 단어 쓰기.</button>
+   <button class="mode" data-go="essay"><strong>서술형 ${ES.length}문항</strong>교수님이 주관식으로 낸다고 한 주제. 쓰고 나면 Claude가 상·중·하 피드백.</button>
+   <button class="mode" data-go="wrong"><strong>오답노트 ${wrong.size}문항</strong>틀린 객관식·OX·빈칸만 다시.</button>
+  </div>
+  <p class="note">문제는 강의안과 리뷰 수업에서 교수님이 짚은 내용으로 만든 연습용이에요. 객관식 총 ${total}문항.</p></div>`;
+  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>start(b.dataset.go));
+}
+
+function render(){
+  if(mode==='home')return home();
+  if(!list.length){app.innerHTML=`<div class="paper"><p class="q">오답노트가 비어 있어요.</p><p>객관식·OX·빈칸에서 틀린 문제가 여기 모여요.</p><div class="btns"><button class="btn" id="hm">처음으로</button></div></div>`;document.getElementById('hm').onclick=()=>start('home');return}
+  if(idx>=list.length)return summary();
+  cur=list[idx];
+  const n=mode==='real'?`${idx+1}번`:`${idx+1} / ${list.length}`;
+  let body='';
+  if(cur.k==='mc')body=`<div class="opts">${cur.o.map((t,i)=>`<button class="opt" data-i="${i}"><b>${'①②③④⑤'[i]}</b><span>${esc(t)}</span></button>`).join('')}</div>`;
+  if(cur.k==='ox')body=`<div class="oxrow"><button class="opt" data-i="1"><span>O</span></button><button class="opt" data-i="0"><span>X</span></button></div>`;
+  if(cur.k==='blank')body=`<label for="bin" class="note" style="display:block;margin:0 0 6px">괄호에 들어갈 말</label><input type="text" id="bin" autocomplete="off"><div class="btns"><button class="btn" id="chk">채점</button></div>`;
+  if(cur.k==='essay')body=`<label for="ein" class="note" style="display:block;margin:0 0 6px">답안 (A4 공란을 채운다는 느낌으로 충분히)</label><textarea id="ein">${esc(LS.get('ans_'+cur.id,''))}</textarea>
+   <div class="btns"><button class="btn" id="fbBtn">${sample?'Claude 피드백 받기':'채점하기'}</button><button class="btn ghost" id="mdl">모범답안 보기</button></div>
+   <p class="note" id="fbNote">${sample?'상·중·하로 채점하고 빠진 키워드, 고칠 점을 알려줘요.':(sampleReady?'이 화면에선 Claude 피드백을 쓸 수 없어서 핵심 키워드 체크로 채점해요.':'')}</p><div id="fbOut"></div>`;
+  app.innerHTML=`<div class="paper"><div class="bar"><i style="width:${(idx/list.length)*100}%"></i></div>
+   <div class="meta"><span class="tag ${tagCls[cur.k]}">${kindName[cur.k]}</span>${n}${cur.t?' · '+esc(cur.t):''}</div>
+   <p class="q">${esc(cur.q)}</p>${body}<div id="out"></div>
+   <div class="btns" id="nav" style="${cur.k==='essay'?'':'display:none'}"><button class="btn ghost" id="prev" ${idx===0?'disabled':''}>이전</button><button class="btn" id="next">${idx===list.length-1?'결과 보기':'다음 문제'}</button></div></div>`;
+  bind();
+}
+
+function mark(ok,expl,extra=''){
+  res[cur.id]=ok;
+  if(ok)wrong.delete(cur.id);else wrong.add(cur.id);saveWrong();
+  const o=document.getElementById('out');
+  o.innerHTML=`<div class="exp ${ok?'':'bad'}"><div class="h">${ok?'정답이에요':'틀렸어요'}${extra}</div><div>${esc(expl)}</div></div>`;
+  document.getElementById('nav').style.display='';
+}
+
+function bind(){
+  const nx=document.getElementById('next'),pv=document.getElementById('prev');
+  if(nx)nx.onclick=()=>{idx++;render();scrollTo(0,0)};
+  if(pv)pv.onclick=()=>{idx--;render();scrollTo(0,0)};
+  if(cur.k==='mc'||cur.k==='ox'){
+    app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.i,ans=cur.k==='mc'?cur.a:(cur.a?1:0),ok=i===ans;
+      app.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===ans)x.classList.add('ok')});
+      if(!ok)b.classList.add('no');
+      mark(ok,cur.e,cur.k==='ox'?` · 정답 ${cur.a?'O':'X'}`:` · 정답 ${'①②③④⑤'[cur.a]}`);
+    });
+  }
+  if(cur.k==='blank'){
+    const inp=document.getElementById('bin'),go=()=>{
+      if(!inp.value.trim())return inp.focus();
+      const ok=cur.a.some(a=>norm(a)===norm(inp.value));
+      inp.disabled=true;document.getElementById('chk').disabled=true;
+      mark(ok,cur.e,` · 정답 ${cur.a[0]}`);
+    };
+    document.getElementById('chk').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};inp.focus();
+  }
+  if(cur.k==='essay'){
+    const ta=document.getElementById('ein');
+    ta.oninput=()=>LS.set('ans_'+cur.id,ta.value);
+    document.getElementById('mdl').onclick=()=>showModel();
+    document.getElementById('fbBtn').onclick=()=>feedback(ta.value);
+    if(essayFb[cur.id])drawFb(essayFb[cur.id]);
+  }
+}
+
+function showModel(){
+  const out=document.getElementById('fbOut');
+  if(out.querySelector('.model'))return;
+  const d=document.createElement('div');d.className='model';
+  d.innerHTML=`<div class="h">모범답안</div>`;const p=document.createElement('div');p.textContent=cur.m;d.appendChild(p);
+  const kw=document.createElement('div');kw.className='kw';kw.innerHTML=cur.kw.map(k=>`<span>${esc(k)}</span>`).join('');d.appendChild(kw);
+  out.appendChild(d);
+}
+
+function kwCheck(text){
+  const t=text.replace(/\s/g,'');
+  const hit=cur.kw.filter(k=>t.includes(k.replace(/\s/g,'')));
+  const r=hit.length/cur.kw.length;
+  const grade=r>=.6?'상':r>=.3?'중':'하';
+  return {grade,score:grade==='상'?5:grade==='중'?3:1,hit,miss:cur.kw.filter(k=>!hit.includes(k)),local:true};
+}
+
+async function feedback(text){
+  const btn=document.getElementById('fbBtn'),out=document.getElementById('fbOut');
+  if(text.trim().length<20){out.innerHTML='<div class="exp bad"><div class="h">조금 더 써볼까요?</div><div>답안이 너무 짧아요. 아는 걸 충분히 적어야 채점할 수 있어요.</div></div>';return}
+  const local=kwCheck(text);
+  if(!sample){essayFb[cur.id]=local;drawFb(local);return}
+  btn.disabled=true;btn.innerHTML='<span class="spin"></span>채점 중';
+  const prompt=`너는 한국 대학 행정학 교양과목 「정부와 나」의 기말고사 채점자다. 교수님은 서술형을 상·중·하(5점 만점)로 채점한다: 상=핵심 개념을 정확히 알고 논리적으로 연결(5점), 중=아는 것 같지만 핵심 일부 누락·부정확(3점), 하=향기만 풍기는 수준(1점). 단어를 그대로 외웠는지가 아니라 개념을 이해했는지를 본다.
+
+[문제]
+${cur.q}
+
+[모범답안]
+${cur.m}
+
+[핵심 키워드]
+${cur.kw.join(', ')}
+
+[학생 답안]
+${text}
+
+아래 JSON 하나만 출력해. 다른 말은 쓰지 마. 모든 값은 반말이 아닌 부드러운 한국어 존댓말(~요체)로, 간결하게.
+{"grade":"상|중|하","score":1~5 정수,"good":["잘한 점 1~3개"],"missing":["빠졌거나 틀린 핵심 개념 1~4개"],"fix":"점수를 올리려면 무엇을 추가·수정할지 2~3문장","better":"학생 답안을 살려서 고친 개선 답안(5~7문장)"}`;
+  try{
+    const r=await sample(prompt,{modelTier:'default',cache:false});
+    const m=r.text.match(/\{[\s\S]*\}/);
+    const j=JSON.parse(m?m[0]:r.text);
+    j.hit=local.hit;j.miss=local.miss;
+    essayFb[cur.id]=j;drawFb(j);
+  }catch(e){
+    const msg=e&&e.code==='not_granted'?'Claude 피드백 권한이 없어 키워드 체크로 채점했어요.':e&&e.code==='rate_limited'?'요청이 많아 잠시 후 다시 시도해 주세요. 우선 키워드 체크 결과예요.':'피드백을 받지 못해 키워드 체크로 채점했어요.';
+    essayFb[cur.id]=local;drawFb(local,msg);
+  }finally{btn.disabled=false;btn.textContent='다시 피드백 받기'}
+}
+
+function drawFb(f,note){
+  const out=document.getElementById('fbOut');out.innerHTML='';
+  res[cur.id]=f.grade;
+  const box=document.createElement('div');box.className='fb';
+  const g=document.createElement('div');g.className='grade';
+  const gg=document.createElement('span');gg.className='g';gg.textContent=f.grade;
+  const gs=document.createElement('span');gs.className='s';gs.textContent=`${f.score} / 5점${f.local?' · 키워드 체크':''}`;
+  g.append(gg,gs);box.appendChild(g);
+  if(note){const p=document.createElement('p');p.className='note';p.textContent=note;box.appendChild(p)}
+  const sec=(title,items)=>{if(!items||!items.length)return;const h=document.createElement('h4');h.textContent=title;const ul=document.createElement('ul');items.forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li)});box.append(h,ul)};
+  const para=(title,t)=>{if(!t)return;const h=document.createElement('h4');h.textContent=title;const p=document.createElement('p');p.style.margin='4px 0';p.textContent=t;box.append(h,p)};
+  sec('잘한 점',f.good);sec('빠졌거나 틀린 것',f.missing);para('이렇게 고치면 올라가요',f.fix);para('개선 답안',f.better);
+  const h=document.createElement('h4');h.textContent='핵심 키워드 체크';const kw=document.createElement('div');kw.className='kw';
+  cur.kw.forEach(k=>{const s=document.createElement('span');s.textContent=k;s.className=(f.hit||[]).includes(k)?'hit':'miss';kw.appendChild(s)});
+  box.append(h,kw);out.appendChild(box);
+  document.getElementById('nav').style.display='';
+}
+
+function summary(){
+  const obj=list.filter(x=>x.k!=='essay'),ok=obj.filter(x=>res[x.id]===true).length,es=list.filter(x=>x.k==='essay');
+  const rows=list.map((x,i)=>{const r=res[x.id];const v=x.k==='essay'?(r?esc(r):'미채점'):(r===true?'O':r===false?'X':'—');return `<tr><td>${i+1}</td><td>${kindName[x.k]}</td><td>${esc(x.t||x.q.slice(0,28)+'…')}</td><td>${v}</td></tr>`}).join('');
+  app.innerHTML=`<div class="paper"><div class="bar"><i style="width:100%"></i></div>
+  <div class="score"><div class="note">객관식·OX·빈칸</div><div class="big">${ok} / ${obj.length}</div>
+  <p>${obj.length?Math.round(ok/obj.length*100):0}% 정답${es.length?` · 서술형 ${es.length}문항 결과는 아래 표`:''}</p></div>
+  <table><thead><tr><th>번호</th><th>유형</th><th>주제</th><th>결과</th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="btns"><button class="btn" id="again">다시 풀기</button><button class="btn ghost" id="wr">오답노트 (${wrong.size})</button><button class="btn ghost" id="hm">처음으로</button></div></div>`;
+  document.getElementById('again').onclick=()=>start(mode);
+  document.getElementById('wr').onclick=()=>start('wrong');
+  document.getElementById('hm').onclick=()=>start('home');
+}
+
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>start(b.dataset.m));
+home();
+}
+</script>
+</body>
+</html>
